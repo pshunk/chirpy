@@ -15,11 +15,13 @@ import (
 type apiConfig struct {
 	fileServerHits atomic.Int32
 	dbQueries      *database.Queries
+	platform       string
 }
 
 func main() {
 	godotenv.Load()
 	dbURL := os.Getenv("DB_URL")
+	platform := os.Getenv("PLATFORM")
 	db, err := sql.Open("postgres", dbURL)
 	if err != nil {
 		log.Fatal("There was an error opening the database\n")
@@ -30,6 +32,7 @@ func main() {
 	cfg := apiConfig{
 		fileServerHits: atomic.Int32{},
 		dbQueries:      database.New(db),
+		platform:       platform,
 	}
 
 	serveMux := http.NewServeMux()
@@ -39,7 +42,10 @@ func main() {
 	serveMux.HandleFunc("GET /api/healthz", handlerReadiness)
 	serveMux.HandleFunc("GET /admin/metrics", cfg.handlerMetrics)
 	serveMux.HandleFunc("POST /admin/reset", cfg.handlerReset)
-	serveMux.HandleFunc("POST /api/validate_chirp", handlerValidate)
+	serveMux.HandleFunc("POST /api/users", cfg.handlerAddUser)
+	serveMux.HandleFunc("POST /api/chirps", cfg.handlerAddChirp)
+	serveMux.HandleFunc("GET /api/chirps", cfg.handlerGetChirps)
+	serveMux.HandleFunc("GET /api/chirps/{chirpId}", cfg.handlerGetChirp)
 
 	server := &http.Server{
 		Addr:    ":" + port,
