@@ -46,6 +46,7 @@ func main() {
 	serveMux.HandleFunc("POST /api/chirps", cfg.handlerAddChirp)
 	serveMux.HandleFunc("GET /api/chirps", cfg.handlerGetChirps)
 	serveMux.HandleFunc("GET /api/chirps/{chirpId}", cfg.handlerGetChirp)
+	serveMux.HandleFunc("POST /api/login", cfg.handlerLogin)
 
 	server := &http.Server{
 		Addr:    ":" + port,
